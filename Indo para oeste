@@ -1,0 +1,187 @@
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local StarterGui = game:GetService("StarterGui")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local encodedScriptURL = "https://gist.githubusercontent.com/Prohacking12/95e7fe4dfb907b7e6708212b175d3f64/raw/e39ca06a3da7a3c6a0f2b730a89faca6abcb8fef/gistfile1.txt"
+local keyLink = "https://discord.gg/evbUW33jdg"
+local validKey = "AdrielTeam"
+
+local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+local function base64Decode(data)
+    data = string.gsub(data, '[^'..b..'=]', '')
+    return (data:gsub('.', function(x)
+        if x == '=' then return '' end
+        local r,f='',(b:find(x)-1)
+        for i=6,1,-1 do r=r..(f%2^i - f%2^(i-1) > 0 and '1' or '0') end
+        return r;
+    end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
+        if #x ~= 8 then return '' end
+        local c = 0
+        for i = 1, 8 do
+            c = c + (x:sub(i,i)=='1' and 2^(8-i) or 0)
+        end
+        return string.char(c)
+    end))
+end
+
+local screenGui = Instance.new("ScreenGui", PlayerGui)
+screenGui.Name = "HomelanderKeySystem"
+screenGui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0, 400, 0, 220)  -- Tamaño aumentado
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BorderSizePixel = 0
+frame.BorderMode = Enum.BorderMode.Outline
+frame.BorderColor3 = Color3.fromRGB(200, 0, 0)
+
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0, 8)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 60)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.fromRGB(255, 50, 50)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 24
+title.Text = "Kill aura SCRIPT"
+title.TextStrokeTransparency = 0.7
+title.TextStrokeColor3 = Color3.new(0, 0, 0)
+
+local subtitle = Instance.new("TextLabel", frame)
+subtitle.Size = UDim2.new(1, 0, 0, 30)
+subtitle.Position = UDim2.new(0, 0, 0, 40)
+subtitle.BackgroundTransparency = 1
+subtitle.TextColor3 = Color3.fromRGB(200, 200, 200)
+subtitle.Font = Enum.Font.Gotham
+subtitle.TextSize = 14
+subtitle.Text = "Ingresa tu clave de acceso"
+
+local keyBox = Instance.new("TextBox", frame)
+keyBox.Size = UDim2.new(0.9, 0, 0, 50)
+keyBox.Position = UDim2.new(0.05, 0, 0, 80)
+keyBox.PlaceholderText = "Introduce tu key aquí"
+keyBox.ClearTextOnFocus = false
+keyBox.Text = ""
+keyBox.Font = Enum.Font.GothamSemibold
+keyBox.TextSize = 20
+keyBox.TextColor3 = Color3.new(1, 1, 1)
+keyBox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+keyBox.BorderSizePixel = 0
+
+local boxCorner = Instance.new("UICorner", keyBox)
+boxCorner.CornerRadius = UDim.new(0, 6)
+
+local copyButton = Instance.new("TextButton", frame)
+copyButton.Size = UDim2.new(0.9, 0, 0, 40)
+copyButton.Position = UDim2.new(0.05, 0, 0, 150)
+copyButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+copyButton.TextColor3 = Color3.new(1, 1, 1)
+copyButton.Font = Enum.Font.GothamBold
+copyButton.TextSize = 18
+copyButton.Text = "COPIAR LINK DE DISCORD"
+copyButton.AutoButtonColor = false
+
+local buttonCorner = Instance.new("UICorner", copyButton)
+buttonCorner.CornerRadius = UDim.new(0, 6)
+
+copyButton.MouseEnter:Connect(function()
+    copyButton.BackgroundColor3 = Color3.fromRGB(230, 30, 30)
+end)
+
+copyButton.MouseLeave:Connect(function()
+    copyButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+end)
+
+local function copyToClipboard(text)
+    if setclipboard then
+        setclipboard(text)
+        copyButton.Text = "LINK COPIADO!"
+        wait(1.5)
+        copyButton.Text = "COPIAR LINK DE DISCORD"
+    end
+end
+
+copyButton.MouseButton1Click:Connect(function()
+    copyToClipboard(keyLink)
+end)
+
+local function loadScript()
+    if keyBox.Text == validKey then
+        screenGui:Destroy()
+        
+        -- Mostrar notificación de carga
+        local notification = Instance.new("TextLabel", PlayerGui)
+        notification.Size = UDim2.new(0, 300, 0, 60)
+        notification.Position = UDim2.new(0.5, -150, 0.8, 0)
+        notification.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        notification.TextColor3 = Color3.fromRGB(0, 255, 0)
+        notification.Font = Enum.Font.GothamBold
+        notification.Text = "CARGANDO SCRIPT..."
+        notification.TextSize = 18
+        notification.ZIndex = 10
+        
+        local notifCorner = Instance.new("UICorner", notification)
+        notifCorner.CornerRadius = UDim.new(0, 6)
+        
+        local success, encoded = pcall(function()
+            return game:HttpGet(encodedScriptURL)
+        end)
+
+        if success then
+            local decodedScript
+            local decodeSuccess, decodeErr = pcall(function()
+                decodedScript = base64Decode(encoded)
+            end)
+
+            if decodeSuccess then
+                local runSuccess, runErr = pcall(function()
+                    loadstring(decodedScript)()
+                end)
+
+                if runSuccess then
+                    notification.Text = "SCRIPT CARGADO CON ÉXITO!"
+                    wait(1.5)
+                    notification:Destroy()
+                else
+                    notification.Text = "ERROR AL EJECUTAR: "..runErr
+                    warn("Error al ejecutar el script:", runErr)
+                end
+            else
+                notification.Text = "ERROR DE DECODIFICACIÓN"
+                warn("Error al decodificar Base64:", decodeErr)
+            end
+        else
+            notification.Text = "ERROR DE CONEXIÓN"
+            warn("Error al obtener el script:", encoded)
+        end
+    else
+        keyBox.Text = ""
+        keyBox.PlaceholderText = "KEY INCORRECTA"
+        keyBox.TextColor3 = Color3.fromRGB(255, 100, 100)
+        
+        local originalPos = keyBox.Position
+        for i = 1, 5 do
+            keyBox.Position = originalPos + UDim2.new(0, math.random(-5,5), 0, 0)
+            wait(0.03)
+        end
+        keyBox.Position = originalPos
+    end
+end
+
+keyBox.Focused:Connect(function()
+    keyBox.TextColor3 = Color3.new(1, 1, 1)
+    keyBox.PlaceholderText = "Introduce tu key aquí"
+end)
+
+keyBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        loadScript()
+    end
+end)
